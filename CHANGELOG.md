@@ -6,6 +6,13 @@ semantic versioning aligned with the IETF MoQ draft revision.
 
 ## [Unreleased]
 
+### Added
+
+- `tools/relay-compare`: a benchmark that measures startup time, delay and lost
+  objects for one MoQ relay at a time, so WAVE's relay and Cloudflare's can be
+  compared with the same stream, plus a sourced compatibility table. A
+  standalone tool; no change to the Worker.
+
 ### Fixed
 
 - `pr-agent` lane: fork-triggered `/` commands are now refused, and the AI

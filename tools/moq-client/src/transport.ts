@@ -30,8 +30,8 @@ export interface Transport {
   readonly closeInfo: Promise<{ code: number; reason: string }>;
 }
 
-/** A bounded inbound queue shared by both transports. */
-class MessageQueue {
+/** Inbound queue shared by both transports, and by tools/relay-compare's in-process one. */
+export class MessageQueue {
   private readonly queue: Uint8Array[] = [];
   private waiter: ((v: Uint8Array | null) => void) | null = null;
   private ended = false;
