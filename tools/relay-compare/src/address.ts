@@ -85,7 +85,13 @@ function secretForms(tokens: string[]): string[] {
   return [...new Set(tokens.flatMap((t) => [t, encodeURIComponent(t)]))];
 }
 
-/** Remove every known secret from text that came from outside this tool. */
+/**
+ * Remove every known secret from text that came from outside this tool. One pass, longest first: a short
+ * secret must not break up a longer one that contains it, or match inside a `<redacted>` marker.
+ */
 export function scrub(text: string, secrets: string[]): string {
-  return secrets.reduce((out, s) => out.replaceAll(s, '<redacted>'), text);
+  const longestFirst = secrets.filter(Boolean).sort((a, b) => b.length - a.length);
+  if (longestFirst.length === 0) return text;
+  const anySecret = new RegExp(longestFirst.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  return text.replace(anySecret, '<redacted>');
 }

@@ -29,7 +29,8 @@ const USAGE = `usage: npm run bench:relay-compare -- --relay <address> [options]
   --moq-bin-dir      directory holding moq-pub and moq-sub (default: PATH)
   --json             print the report as JSON
 
-Relay tokens are read from RELAY_PUBLISH_TOKEN and RELAY_SUBSCRIBE_TOKEN.`;
+Relay tokens are read from RELAY_PUBLISH_TOKEN and RELAY_SUBSCRIBE_TOKEN. Prefer that to a token in the
+address: npm prints the whole command line before this tool starts.`;
 
 const flags = {
   relay: { type: 'string' },
@@ -54,8 +55,19 @@ function whole(name: string, value: string | undefined, fallback: number, min: n
   return n;
 }
 
+function readFlags(argv: string[]) {
+  try {
+    return parseArgs({ args: argv, options: flags, strict: true }).values;
+  } catch (e) {
+    // Node's own message repeats the argument, and an address typed without --relay may hold a token.
+    if ((e as { code?: string }).code === 'ERR_PARSE_ARGS_UNEXPECTED_POSITIONAL')
+      throw new Error('every value needs its option name, for example --relay <address>');
+    throw e;
+  }
+}
+
 function parse(argv: string[]) {
-  const { values } = parseArgs({ args: argv, options: flags, strict: true });
+  const values = readFlags(argv);
   if (values.help) return null;
   if (!values.relay) throw new Error('--relay is required');
   const namespace = values.namespace ?? `relay-compare-${crypto.randomUUID().slice(0, 8)}`;

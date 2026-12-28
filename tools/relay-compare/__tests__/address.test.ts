@@ -50,6 +50,18 @@ describe('parseRelay', () => {
     }
   });
 
+  it('removes a longer token that starts with a shorter one', () => {
+    const env = parseRelay('https://relay.example', { ...remote, publishToken: 'abc', subscribeToken: 'abcdefSECRET' });
+    expect(scrub('dial https://relay.example/abcdefSECRET failed', env.secrets)).toBe('dial https://relay.example/<redacted> failed');
+    const path = parseRelay('https://relay.example/e/eyJhbGciOi.example', remote);
+    expect(scrub('/e/eyJhbGciOi.example', path.secrets)).toBe('/<redacted>/<redacted>');
+  });
+
+  it('reads a token as plain text, not as a pattern', () => {
+    expect(scrub('a+b(c) a.c abc', ['a+b(c)', 'a.c', ''])).toBe('<redacted> <redacted> abc');
+    expect(scrub('nothing to hide', [])).toBe('nothing to hide');
+  });
+
   it('refuses a token given twice', () => {
     expect(() => parseRelay('https://relay.example/a', { ...remote, publishToken: 'b' })).toThrow(/not both/);
   });
