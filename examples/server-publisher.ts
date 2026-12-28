@@ -10,7 +10,7 @@
  * WebTransport/QUIC, but Cloudflare Workers has no WebTransport *server* API, so this relay binds MoQ
  * to a WebSocket (see src/moq-wire.ts). Control and data share one message-oriented socket, so every
  * frame carries a 1-byte kind tag (0x00 = control, 0x01 = object). Strip that byte and the body is
- * exact draft-ietf-moq-transport-18. The tag disappears the day a WebTransport server binding lands.
+ * exact draft-ietf-moq-transport-20. The tag disappears the day a WebTransport server binding lands.
  *
  * AUTH — the production relay runs with MOQ_JOIN_ENFORCE=enforce: it accepts only a short-lived
  * HMAC join token minted by the WAVE gateway, bound to this namespace/track and scope. So:
@@ -22,21 +22,21 @@
  * with `?join=<token>`. If you already have a token, pass `--join <token>` (or set WAVE_MOQ_JOIN) and
  * no key is needed. Against a local `wrangler dev` (where join enforcement is off) neither is needed.
  *
- * WIRE CODEC — this file carries its own ~130-line publisher-side subset of the draft-18 codec so it
+ * WIRE CODEC — this file carries its own ~130-line publisher-side subset of the draft-20 codec so it
  * stays single-file and zero-dep. `src/moq-wire.ts` is the canonical, unit-tested implementation;
  * `examples/interop-test.sh` is what pins this subset to it, by running a real round trip.
  *
  * FRAME ENVELOPE — see examples/moq-demo-frame.md. Not part of MoQ; the relay never reads it.
  */
 
-// ── draft-18 wire subset (§1.4.1 varint, §10 control framing, §11 object model) ───────────────────
+// ── draft-20 wire subset (§1.4.1 varint, §10 control framing, §11 object model) ───────────────────
 
 const MOQ_MSG = { SETUP: 0x2f00, SUBSCRIBE: 0x3, SUBSCRIBE_OK: 0x4, REQUEST_ERROR: 0x5, PUBLISH_NAMESPACE: 0x6, REQUEST_OK: 0x7 } as const;
 const MOQ_ROLE = { PUBLISHER: 0, SUBSCRIBER: 1 } as const;
 const WS_KIND = { CONTROL: 0x00, OBJECT: 0x01 } as const;
 const STATUS_NORMAL = 0x0;
 
-/** Growable byte writer with the draft-18 §1.4.1 leading-1-bits varint (NOT RFC 9000's 2-bit form). */
+/** Growable byte writer with the draft-20 §1.4.1 leading-1-bits varint (NOT RFC 9000's 2-bit form). */
 class Writer {
   private buf: number[] = [];
   bytes(): Uint8Array { return new Uint8Array(this.buf); }
@@ -105,17 +105,18 @@ const encodeSetup = (role: number): Uint8Array =>
 const encodePublishNamespace = (requestId: bigint, ns: string[]): Uint8Array =>
   frameControl(MOQ_MSG.PUBLISH_NAMESPACE, new Writer().varint(requestId).tuple(ns).varint(0).bytes());
 const encodeSubscribe = (requestId: bigint, ns: string[], trackName: string): Uint8Array =>
-  frameControl(MOQ_MSG.SUBSCRIBE, new Writer().varint(requestId).tuple(ns).strLP(trackName).bytes());
+  frameControl(MOQ_MSG.SUBSCRIBE, new Writer().varint(requestId).tuple(ns).strLP(trackName).varint(0 /* no parameters */).bytes());
 
-/** OBJECT_DATAGRAM (§11.3.1): TrackAlias(i) GroupId(i) ObjectId(i) Status(i) PayloadLen(i) Payload. */
+/** OBJECT_DATAGRAM (§11.3.1): TypeFlags(i) TrackAlias(i) GroupId(i) ObjectId(i) Status(i) PayloadLen(i) Payload. */
 const encodeObject = (trackAlias: bigint, groupId: bigint, objectId: bigint, payload: Uint8Array): Uint8Array =>
-  new Writer().varint(trackAlias).varint(groupId).varint(objectId).varint(STATUS_NORMAL).bytesLP(payload).bytes();
+  new Writer().varint(0x08 /* default priority */).varint(trackAlias).varint(groupId).varint(objectId).varint(STATUS_NORMAL).bytesLP(payload).bytes();
 const decodeObject = (bytes: Uint8Array) => {
   const r = new Reader(bytes);
+  r.varintNum(); // Type Flags
   return { trackAlias: r.varint(), groupId: r.varint(), objectId: r.varint(), status: r.varintNum(), payload: r.bytesLP() };
 };
 
-/** WebSocket envelope: 1 kind byte + exact draft-18 body. The only non-spec byte on the wire. */
+/** WebSocket envelope: 1 kind byte + exact draft-20 body. The only non-spec byte on the wire. */
 const tagFrame = (kind: number, body: Uint8Array): Uint8Array => {
   const out = new Uint8Array(body.length + 1);
   out[0] = kind;

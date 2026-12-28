@@ -8,6 +8,8 @@ semantic versioning aligned with the IETF MoQ draft revision.
 
 ### Fixed
 
+- The example player and publisher in `examples/` speak draft 20 like the relay. They still spoke draft 18,
+  so nothing played. A new test checks their codec copies against the relay's.
 - `pr-agent` lane: fork-triggered `/` commands are now refused, and the AI
   call's budget fits inside its step. Three defects, one of them only visible
   once the first was fixed.
