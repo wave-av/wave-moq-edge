@@ -1,0 +1,19 @@
+{
+  "//": "Node code, not Worker code, so it does not inherit the root tsconfig. The in-process relay class is loaded at run time for the same reason.",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUncheckedIndexedAccess": false,
+    "resolveJsonModule": true
+  },
+  "include": ["cli.ts", "src/**/*.ts", "__tests__/**/*.ts", "../../src/moq-wire.ts"]
+}
