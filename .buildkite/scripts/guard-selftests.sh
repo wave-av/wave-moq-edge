@@ -98,7 +98,11 @@ skill tools 'name: tools' 'description: Shows it' 'allowed-tools: []'
 planted="ghp""_$filler"
 skill value 'name: value' 'description: Shows it' "other: !!int $planted"
 mkdir -p "$repo/skills/good/references/old"; echo 'Text' >"$repo/skills/good/references/old/SKILL.md"
-expect 1 skill-frontmatter 'nine faulty SKILL.md files' "FAIL skills/block/SKILL.md: no frontmatter block
+mkdir -p "$repo/.agent/skills/hidden"; echo 'Text' >"$repo/.agent/skills/hidden/SKILL.md"
+mkdir -p "$repo/.claude/skills/hidden"; echo 'Text' >"$repo/.claude/skills/hidden/SKILL.md"
+expect 1 skill-frontmatter 'eleven faulty SKILL.md files' "FAIL .agent/skills/hidden/SKILL.md: no frontmatter block
+FAIL .claude/skills/hidden/SKILL.md: no frontmatter block
+FAIL skills/block/SKILL.md: no frontmatter block
 FAIL skills/hooks/SKILL.md: hooks is present but empty
 FAIL skills/list/SKILL.md: frontmatter is not a mapping
 FAIL skills/name/SKILL.md: name is not the folder name
@@ -107,7 +111,7 @@ FAIL skills/tools/SKILL.md: allowed-tools is present but empty
 FAIL skills/twice/SKILL.md: duplicate key in frontmatter line 2
 FAIL skills/value/SKILL.md: invalid YAML
 FAIL skills/yaml/SKILL.md: invalid YAML in frontmatter line 2
-10 SKILL.md files checked, 9 problems"
+12 SKILL.md files checked, 11 problems"
 
 echo "  $((total - failures)) passed, $failures failed"
 ((failures == 0))
