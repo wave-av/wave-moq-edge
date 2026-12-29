@@ -60,6 +60,19 @@ for planted_key in "sk""-$filler" "sk_""live_$filler" "sk_""test_$filler" "npm""
   fresh; planted="$planted_key"; echo "const key = '$planted';" >"$repo/key.ts"
   expect 1 foundation-checks "a planted key that starts with ${planted_key:0:4}"
 done
+key_line="const key = 'ghp""_$filler';"
+fresh; mkdir "$repo/src"; printf '%s\n' '' "$key_line" >"$repo/src/key.ts"
+expect 1 foundation-checks 'the log shows the place of a key in a folder' './src/key.ts:2'
+fresh; echo "$key_line" >"$repo/key.ts"; echo './key.ts:1:' >"$repo/.github/.secret-allowlist"
+expect 0 foundation-checks 'a key at a place in the exception list'
+fresh; echo "$key_line" >"$repo/key.ts"; echo './other.ts:1:' >"$repo/.github/.secret-allowlist"
+expect 1 foundation-checks 'a key at another place than the exception list' './key.ts:1'
+fresh; mkdir "$work/tools"; printf '%s\n' '#!/bin/sh' 'exit 2' >"$work/tools/grep"; chmod 755 "$work/tools/grep"
+PATH="$work/tools:$PATH" expect 2 foundation-checks 'an error of grep' 'grep failed with exit 2'
+fresh; lines 801 >"$repo/long.ts"; mkdir "$work/broken"
+printf '%s\n' '#!/bin/sh' 'case "$*" in *ls-files*) exit 128 ;; esac' "exec '$(command -v git)' \"\$@\"" >"$work/broken/git"
+chmod 755 "$work/broken/git"
+PATH="$work/broken:$PATH" expect 128 foundation-checks 'an error of git'
 fresh; echo "const key = 'ghp""_$filler'; // pragma: allowlist secret" >"$repo/key.ts"
 expect 0 foundation-checks 'the same key on a line marked as an exception'
 fresh; lines 800 >"$repo/long.ts"; expect 0 foundation-checks 'a file of 800 lines'
@@ -81,14 +94,20 @@ skill twice 'name: twice' 'name: twice' 'description: Shows it'
 skill yaml 'name: yaml' 'description: [open'
 skill list '- list'
 skill hooks 'name: hooks' 'description: Shows it' 'hooks:'
-expect 1 skill-frontmatter 'seven faulty SKILL.md files' "FAIL skills/block/SKILL.md: no frontmatter block
+skill tools 'name: tools' 'description: Shows it' 'allowed-tools: []'
+planted="ghp""_$filler"
+skill value 'name: value' 'description: Shows it' "other: !!int $planted"
+mkdir -p "$repo/skills/good/references/old"; echo 'Text' >"$repo/skills/good/references/old/SKILL.md"
+expect 1 skill-frontmatter 'nine faulty SKILL.md files' "FAIL skills/block/SKILL.md: no frontmatter block
 FAIL skills/hooks/SKILL.md: hooks is present but empty
 FAIL skills/list/SKILL.md: frontmatter is not a mapping
 FAIL skills/name/SKILL.md: name is not the folder name
 FAIL skills/nothing/SKILL.md: missing or empty description
-FAIL skills/twice/SKILL.md: duplicate keys: name
+FAIL skills/tools/SKILL.md: allowed-tools is present but empty
+FAIL skills/twice/SKILL.md: duplicate key in frontmatter line 2
+FAIL skills/value/SKILL.md: invalid YAML
 FAIL skills/yaml/SKILL.md: invalid YAML in frontmatter line 2
-8 SKILL.md files checked, 7 problems"
+10 SKILL.md files checked, 9 problems"
 
 echo "  $((total - failures)) passed, $failures failed"
 ((failures == 0))

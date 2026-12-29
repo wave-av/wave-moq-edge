@@ -17,17 +17,17 @@ def problems(path):
     if not block:
         return ["no frontmatter block"]
     found = []
-    seen, twice = set(), set()
-    for line in block.group(1).split("\n"):
+    # Messages name the line and never its text, because build logs can be public.
+    seen = set()
+    for number, line in enumerate(block.group(1).split("\n"), 1):
         key = re.match(r"^([A-Za-z_][\w-]*):", line)
         if key:
-            (twice if key.group(1) in seen else seen).add(key.group(1))
-    if twice:
-        found.append("duplicate keys: " + ", ".join(sorted(twice)))
+            if key.group(1) in seen:
+                found.append(f"duplicate key in frontmatter line {number}")
+            seen.add(key.group(1))
     try:
         data = yaml.safe_load(block.group(1)) or {}
-    except yaml.YAMLError as error:
-        # The position is enough. The text around it could be anything.
+    except Exception as error:  # also ValueError and RecursionError, for example from "!!int text"
         mark = getattr(error, "problem_mark", None)
         return found + ["invalid YAML" + (f" in frontmatter line {mark.line + 1}" if mark else "")]
     if not isinstance(data, dict):

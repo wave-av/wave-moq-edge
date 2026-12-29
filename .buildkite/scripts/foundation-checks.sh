@@ -45,6 +45,10 @@ fi
 # --- file size ----------------------------------------------------------------
 too_long=0
 checked=0
+list="$(mktemp)"
+trap 'rm -f -- "$list"' EXIT
+# Through a file, so that an error of git ends the check instead of leaving an empty list.
+git ls-files -z -- '*.ts' '*.tsx' '*.js' '*.py' >"$list"
 while IFS= read -r -d '' file; do
   case "$file" in *.types.ts | *.d.ts) continue ;; esac
   if [[ -f .github/.filesize-allowlist ]] && grep -qxF -- "$file" .github/.filesize-allowlist; then continue; fi
@@ -54,7 +58,7 @@ while IFS= read -r -d '' file; do
     printf 'FAIL %s has %d lines (more than %d)\n' "$file" "$lines" "$max_lines" | printable
     too_long=1
   fi
-done < <(git ls-files -z -- '*.ts' '*.tsx' '*.js' '*.py')
+done <"$list"
 if ((too_long)); then failed=1; else echo "ok   $checked files have at most $max_lines lines"; fi
 
 exit "$failed"
