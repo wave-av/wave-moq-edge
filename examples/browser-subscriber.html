@@ -13,7 +13,7 @@
   WebTransport/QUIC, but Cloudflare Workers exposes no WebTransport *server* API, so this relay binds
   MoQ to a WebSocket (see src/moq-wire.ts). Control and data share one message-oriented socket, so
   every frame carries a 1-byte kind tag: 0x00 = control, 0x01 = object. Strip that byte and the body
-  is exact draft-ietf-moq-transport-18. The tag drops away unchanged the day a WebTransport server
+  is exact draft-ietf-moq-transport-20. The tag drops away unchanged the day a WebTransport server
   binding lands, and this page becomes a WebTransport client with the same codec.
 
   AUTH — the production relay runs MOQ_JOIN_ENFORCE=enforce and accepts only a short-lived join token
@@ -56,7 +56,7 @@
 <body>
 <header>
   <h1>WAVE MoQ — browser subscriber</h1>
-  <span class="sub">draft-ietf-moq-transport-18 over <strong>WebSocket</strong> (Workers has no WebTransport server API)</span>
+  <span class="sub">draft-ietf-moq-transport-20 over <strong>WebSocket</strong> (Workers has no WebTransport server API)</span>
 </header>
 
 <main>
@@ -101,7 +101,7 @@
 <script type="module">
 'use strict';
 
-// ── draft-18 wire subset (§1.4.1 varint, §10 control framing, §11 object model) ───────────────────
+// ── draft-20 wire subset (§1.4.1 varint, §10 control framing, §11 object model) ───────────────────
 // src/moq-wire.ts is the canonical, unit-tested codec. This is the ~80-line subscriber-side subset,
 // inlined so the page stays a single zero-build file. examples/interop-test.sh pins the two together
 // by running a real publish→subscribe round trip.
@@ -116,7 +116,7 @@ class Writer {
   u8(v) { this.buf.push(v & 0xff); return this; }
   u16(v) { this.buf.push((v >> 8) & 0xff, v & 0xff); return this; }
   raw(b) { for (const x of b) this.buf.push(x); return this; }
-  /** draft-18 §1.4.1 leading-1-bits varint (NOT RFC 9000's 2-bit prefix). */
+  /** draft-20 §1.4.1 leading-1-bits varint (NOT RFC 9000's 2-bit prefix). */
   varint(value) {
     let v = typeof value === 'bigint' ? value : BigInt(Math.trunc(value));
     if (v < 0n) throw new RangeError('varint must be non-negative');
@@ -156,8 +156,8 @@ class Reader {
 const frameControl = (type, payload) => new Writer().varint(type).u16(payload.length).raw(payload).bytes();
 const parseControl = (bytes) => { const r = new Reader(bytes); const type = r.varintNum(); const len = r.u16(); return { type, payload: r.raw(len) }; };
 const encodeSetup = (role) => frameControl(MOQ_MSG.SETUP, new Writer().varint(role).varint(0xffffn).varint(0).bytes());
-const encodeSubscribe = (requestId, ns, trackName) => frameControl(MOQ_MSG.SUBSCRIBE, new Writer().varint(requestId).tuple(ns).strLP(trackName).bytes());
-const decodeObject = (bytes) => { const r = new Reader(bytes); return { trackAlias: r.varint(), groupId: r.varint(), objectId: r.varint(), status: r.varintNum(), payload: r.bytesLP() }; };
+const encodeSubscribe = (requestId, ns, trackName) => frameControl(MOQ_MSG.SUBSCRIBE, new Writer().varint(requestId).tuple(ns).strLP(trackName).varint(0 /* no parameters */).bytes());
+const decodeObject = (bytes) => { const r = new Reader(bytes); r.varintNum(); /* Type Flags */ return { trackAlias: r.varint(), groupId: r.varint(), objectId: r.varint(), status: r.varintNum(), payload: r.bytesLP() }; };
 const tagFrame = (kind, body) => { const o = new Uint8Array(body.length + 1); o[0] = kind; o.set(body, 1); return o; };
 const untagFrame = (bytes) => ({ kind: bytes[0], body: bytes.subarray(1) });
 
@@ -358,7 +358,7 @@ function disconnect() {
 
 $('go').addEventListener('click', connect);
 $('stop').addEventListener('click', () => { disconnect(); setState('idle', ''); log('disconnected'); });
-log('ready — MoQ draft-18 over WebSocket. Fill in the relay, namespace, track and join token, then Connect.');
+log('ready — MoQ draft-20 over WebSocket. Fill in the relay, namespace, track and join token, then Connect.');
 </script>
 </body>
 </html>

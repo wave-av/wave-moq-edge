@@ -26,7 +26,7 @@ IETF MoQ Transport runs over WebTransport/QUIC. **Cloudflare Workers exposes no 
 *server* API**, so this relay binds MoQ to a WebSocket (see the header of
 [`src/moq-wire.ts`](../src/moq-wire.ts)). Control and data share one message-oriented socket, so every
 frame carries a 1-byte kind tag — `0x00` control, `0x01` object. Strip that byte and the body is exact
-`draft-ietf-moq-transport-18`. Everything above the transport — the varints, the control messages, the
+`draft-ietf-moq-transport-20`. Everything above the transport — the varints, the control messages, the
 object model — is the real wire format, and the tag drops away unchanged the day a WebTransport server
 binding lands.
 
@@ -209,7 +209,7 @@ These are worker internals, not examples — read them to understand the relay:
 
 ```
 index.ts                # HTTP routing, auth gates, DO dispatch
-src/moq-wire.ts         # draft-18 wire codec (pure: bytes in, structs out) + the WS envelope
+src/moq-wire.ts         # draft-20 wire codec (pure: bytes in, structs out) + the WS envelope
 src/moq-relay.ts        # per-track pub/sub fan-out state machine (pure, transport-agnostic)
 moq-session-do.ts       # Durable Object: binds the relay to hibernatable WebSockets
 src/moq-join-verify.ts  # join-token verification (gateway-authorized, edge-verified)
@@ -233,7 +233,7 @@ interop script render them but exclude them from the latency stats and report th
 a scoped, short-lived join token; the relay verifies the HMAC and derives org and scope from the
 signed claims, ignoring any client-supplied header. Media then flows direct to the edge.
 
-**Is this production-ready?** The relay carries WAVE's live MoQ traffic and the draft-18 wire codec is
+**Is this production-ready?** The relay carries WAVE's live MoQ traffic and the draft-20 wire codec is
 implemented and unit-tested. Pin a tag and read the changelog before bumping.
 
 ## Help
