@@ -36,8 +36,8 @@ module's behavioral claims are grounded in differs.
 ## The drift gate
 
 `scripts/check-tai-mapping-draft-pin.sh` prints the PINNED revision (19, this file) and a
-LIVE-KNOWN revision (also 19, last manually verified 2026-07-06 per the epic's grounding note — see
-`governance/plans/volumetric-delivery-proof/E1-TAI-BRIDGE.md`) as two SEPARATE values, and fails in
+LIVE-KNOWN revision (also 19, last manually verified 2026-07-06 per the epic's internal
+grounding note) as two SEPARATE values, and fails in
 `--ci` mode if they disagree. **This build phase runs under a no-external-contact rule** (internal,
 local-only build — see the phase brief), so the LIVE-KNOWN value is NOT fetched over the network by
 the script; it is a manually-maintained constant, exactly like `check-moq-draft-version.sh`'s own

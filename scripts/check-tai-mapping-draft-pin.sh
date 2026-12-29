@@ -25,7 +25,7 @@ if [[ "${1:-}" == "--ci" ]]; then CI_MODE=1; fi
 PINNED_DRAFT=19
 
 # The revision believed to be IETF-current, last manually checked 2026-08-22 (per the epic's
-# grounding note, governance/plans/volumetric-delivery-proof/E1-TAI-BRIDGE.md). NOT re-fetched by
+# internal grounding note). NOT re-fetched by
 # this script (no-external-contact build phase) — update this constant + the date below the next
 # time someone checks https://datatracker.ietf.org/doc/draft-ietf-moq-transport/ with network access.
 LIVE_KNOWN_DRAFT=19
