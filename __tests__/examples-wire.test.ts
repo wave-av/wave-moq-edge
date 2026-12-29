@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // The two examples carry their own copy of the wire codec, so that each stays a single file. This test
 // checks those copies against the relay's codec. A copy from another draft fails silently in use.
 import { readFileSync } from 'node:fs';
