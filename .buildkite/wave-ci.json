@@ -1,0 +1,29 @@
+{
+  "$comment": "Buildkite versions of the three required GitHub checks. See README.md in this folder.",
+  "wave_ci": "6542615f4edeb1ce09543538575af0fb1d161f1a",
+  "repo": "wave-av/wave-moq-edge",
+  "pipeline": "wave-moq-edge",
+  "template": "custom",
+  "visibility": "public",
+  "default_branch": "main",
+  "extra_steps": [
+    {
+      "key": "foundation-checks",
+      "label": ":mag: secret patterns and file size",
+      "script": ".buildkite/scripts/foundation-checks.sh",
+      "timeout": 5
+    },
+    {
+      "key": "skill-frontmatter",
+      "label": ":books: SKILL.md frontmatter",
+      "script": ".buildkite/scripts/skill-frontmatter.sh",
+      "timeout": 5
+    },
+    {
+      "key": "guard-selftests",
+      "label": ":test_tube: tests of the checks",
+      "script": ".buildkite/scripts/guard-selftests.sh",
+      "timeout": 5
+    }
+  ]
+}
