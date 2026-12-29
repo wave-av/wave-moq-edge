@@ -1,9 +1,9 @@
 name: chassis-gate
 
-# Consumes wave-foundation's reusable chassis gate (every-product-host-on-chassis law).
+# Consumes WAVE's shared reusable chassis gate (every-product-host-on-chassis law).
 # Verifies this repo declares @wave-av/spoke-chassis AND that the deployed host renders the
 # branded chassis landing (id="main", rel="manifest", application/ld+json, _wave/nav.js, theme-color).
-# Single source of truth lives in wave-av/wave-foundation; edit there, not here.
+# The shared workflow is the single source of truth; edit there, not here.
 on:
   pull_request:
   push:
