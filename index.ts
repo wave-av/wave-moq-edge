@@ -38,6 +38,7 @@ import { usesDiscoveryJoin, verifyDiscoveryJoin, filterTracksForJoin } from './s
 import { sanitizeInjectedHeaders } from './src/gateway-trust';
 import { handleMoqSfuFanout } from './src/moq-sfu-fanout';
 import { buildMsfCatalog, type TrackRegistryEntry } from './src/catalog';
+import { namesAnotherHost } from './src/foreign-address';
 import { landingPage } from './src/landing';
 import { FAVICON_SVG } from './src/favicon';
 import type { Env } from './src/types';
@@ -426,6 +427,9 @@ export default {
           ],
         }, 200, { 'cache-control': 'public, max-age=3600' });
       }
+
+      // The chassis forwards unknown paths to the gateway, so a path that names another host stops here.
+      if (namesAnotherHost(url.pathname)) return errorResponse('Not Found', 404);
 
       // Non-/v1/ paths fall through to the chassis branded landing.
       // The chassis owns /: the human landing, /_wave/* assets, manifest, favicon, and JSON-LD.
