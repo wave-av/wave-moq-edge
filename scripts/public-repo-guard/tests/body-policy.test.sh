@@ -57,6 +57,13 @@ expect 1 'internal-only marker' \
 AKID_FIXTURE="AKI""A1234567890ABCDEF"
 expect 1 'AWS access key id' \
   "The failing job had ${AKID_FIXTURE} configured."
+# Regression: a \b before the credential name once killed the name-first
+# direction for multi-part names — inside EXAMPLE_API_TOKEN the pattern can only
+# match API_TOKEN, which sits after `_`, a word character. Note the line carries
+# no other operational phrase, so only the credential-name alternative can fire.
+GUARD_PRIVATE_REPOS='example-private-a' \
+expect 1 'private repo + multi-part credential name, name first' \
+  'example-private-a reads EXAMPLE_API_TOKEN at startup.'
 expect 1 'internal tailscale IP' \
   'It resolves to 100.71.4.19 from inside the fleet.'
 
