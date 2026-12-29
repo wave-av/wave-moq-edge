@@ -55,7 +55,7 @@ permissions:
 # `/review` on PR #30 landed in the same group. Concurrency is evaluated at
 # WORKFLOW level, before the job-level `if:` runs, so the Issue comment cancels
 # the PR's in-flight review and is then skipped itself, doing nothing. That is
-# the identical shape as the #386 defect above, one axis over: a run that will
+# the identical shape as the event-name defect above, one axis over: a run that will
 # not review taking the lane from the run that would have.
 concurrency:
   group: pr-agent-${{ github.event_name }}-${{ (github.event.pull_request.number || github.event.issue.pull_request) && 'pr' || 'issue' }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
@@ -187,7 +187,7 @@ jobs:
         # attempts inside the job's 15.
         timeout-minutes: 6
         uses: The-PR-Agent/pr-agent@f6af7d77554ff8d26adffded077e6461329e92fa # v0.42.0
-        continue-on-error: true   # outcome is classified by the verdict step below (#3128)
+        continue-on-error: true   # outcome is classified by the verdict step below
         env:
           OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
           CONFIG__MODEL: "openai/claude-opus-5"
@@ -211,7 +211,7 @@ jobs:
           pr_code_suggestions.suggestions_score_threshold: "7"
           pr_code_suggestions.num_code_suggestions: "6"
 
-      # Red-while-silent (#3128), which this mirror was missing entirely: upstream
+      # Red-while-silent, which this mirror was missing entirely: upstream
       # 429s from the LLM router rendered this check RED with no retry, and
       # pr-agent is an ADVISORY reviewer — it annotates, it never gates
       # correctness — so a flaked reviewer must never block a PR.
@@ -313,7 +313,7 @@ jobs:
           # carries `if: always()`, so it fires even when attempt 2 never ran —
           # and `END - ${START:-0}` then subtracts from ZERO, yielding a ~1.7e9
           # "duration" that clears any budget and reports a TIMED OUT that never
-          # happened. Latent since the stamps landed (#72); the fork gate is just
+          # happened. Latent since the stamps landed; the fork gate is just
           # the first path that reaches it. Fixed at the arithmetic, not by
           # special-casing the caller.
           if [ -n "${ATTEMPT2_START:-}" ] && [ "${ATTEMPT2_START:-0}" -gt 0 ]; then
@@ -334,8 +334,8 @@ jobs:
           # budget — the runner's kill is not instantaneous.
           SLACK=15
           if [ "$LONGEST" -ge $(( STEP_BUDGET_S - SLACK )) ]; then
-            echo "::warning::pr-agent TIMED OUT — the longest attempt ran ${LONGEST}s against a ${STEP_BUDGET_S}s per-attempt budget (attempt 1 ${A1}s, attempt 2 ${A2}s), so it was killed by its step timeout rather than returning an error. A hang, NOT a rate limit. Rendering NEUTRAL: an advisory reviewer must not block the PR (#3128)."
+            echo "::warning::pr-agent TIMED OUT — the longest attempt ran ${LONGEST}s against a ${STEP_BUDGET_S}s per-attempt budget (attempt 1 ${A1}s, attempt 2 ${A2}s), so it was killed by its step timeout rather than returning an error. A hang, NOT a rate limit. Rendering NEUTRAL: an advisory reviewer must not block the PR."
             exit 0
           fi
-          echo "::warning::pr-agent failed after 2 attempts (attempt 1 ${A1}s, attempt 2 ${A2}s, ${ELAPSED}s wall including the 45s backoff — NEITHER attempt reached the ${STEP_BUDGET_S}s per-attempt budget, so it returned an error rather than hanging) — most commonly an upstream 429/rate-limit from the LLM router. Rendering NEUTRAL: an advisory reviewer must not block the PR (#3128)."
+          echo "::warning::pr-agent failed after 2 attempts (attempt 1 ${A1}s, attempt 2 ${A2}s, ${ELAPSED}s wall including the 45s backoff — NEITHER attempt reached the ${STEP_BUDGET_S}s per-attempt budget, so it returned an error rather than hanging) — most commonly an upstream 429/rate-limit from the LLM router. Rendering NEUTRAL: an advisory reviewer must not block the PR."
           exit 0
