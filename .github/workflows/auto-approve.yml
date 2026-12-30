@@ -12,8 +12,8 @@
 # native auto-merge; branch protection enforces every required check server-side.
 # SSOT + threat model: WAVE's internal auto-approve document
 #
-# Added for parity with sibling edge repos (wave-voice-edge, wave-transcribe-edge,
-# wave-captions-edge) which already carry this workflow on origin/main.
+# Added for parity with sibling edge repos,
+# which already carry this workflow on origin/main.
 # ============================================================================
 
 name: Auto-approve

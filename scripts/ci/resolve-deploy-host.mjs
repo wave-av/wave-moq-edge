@@ -4,13 +4,13 @@
 // "staging"). Exits 1 with empty stdout if that section or a route pattern is absent (e.g. a
 // gated draft with no live routes, or a spoke that has not yet added a route for that env).
 //
-// Ported from wave-spoke-template (ci/deploy-ordering, PR #69) with ONE extension: some spokes'
+// Ported from WAVE's internal service template with ONE extension: some spokes'
 // wrangler.toml has NO `[env.*]` blocks at all — a single-config, fixed-`--name`-deploy spoke (the
 // wrangler env-fork bug means an `--env` deploy would silently fork a second worker, so deploy.yml
 // pins `--name` instead and there is no `[env.production]` section to look under). The route
 // pattern for such a spoke lives at the TOP LEVEL of wrangler.toml, before any `[table]` header
 // (config-no-silent-noop: a `routes` key placed after a `[table]` header is parsed as that table's
-// field and silently ignored — see wave-bridge-edge/wave-media-edge wrangler.toml comments). When
+// field and silently ignored — see the comments in wrangler.toml). When
 // wrangler.toml declares no `[env.*]` section AT ALL, fall back to that top-level route for
 // envName === "production" only (there is no separate staging domain on these single-config spokes).
 //
