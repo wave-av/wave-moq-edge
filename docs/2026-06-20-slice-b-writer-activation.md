@@ -4,7 +4,7 @@ _Date: 2026-06-20 · Companion to `2026-06-15-moq-recording-write-path.md` · Ta
 
 ## North Star (this node)
 **A live MoQ recording `finalize()` on `moq.wave.online` writes THROUGH `SingleInstanceWriter` — hashed on
-write, deduped per-org via the ONE canonical D1 index in `wave-storage-meter`, with raw/dup routed to
+write, deduped per-org via the ONE canonical D1 index in the storage meter, with raw/dup routed to
 transient prefixes — and is proven live by a D1 row + an R2 listing.** Until the operator flips it on, the
 write path is byte-for-byte the prior `SessionRecorder` behavior (zero change on deploy).
 
@@ -26,10 +26,10 @@ dedupEnabled(session) = recordingEnabled(session)         // billing org + gatew
 
 ## Cross-worker dedup (B3) — SB-P2.1
 
-moq-edge holds **no D1**. The one canonical per-org dedup index lives in `wave-storage-meter`. A Cloudflare
+moq-edge holds **no D1**. The one canonical per-org dedup index lives in the storage meter. A Cloudflare
 service binding exposes it as RPC:
 
-- `wave-storage-meter/src/dedup-rpc.ts` — `class DedupRpc extends WorkerEntrypoint` exposes the six
+- In the storage meter, `class DedupRpc extends WorkerEntrypoint` exposes the six
   `DedupIndex` methods (`claim/addRef/release/lookup/lookupRef/refCountForHash`), each a thin delegation to
   the D1-backed `makeDedupIndex(this.env.DB)`. Re-exported from `worker.ts` so CF resolves the entrypoint.
 - `wave-moq-edge/remote-dedup-index.ts` — `makeRemoteDedupIndex(svc)` adapts the binding into the local
@@ -70,9 +70,8 @@ second protocol to wire now (no SRT recorder exists), so no dual-protocol code i
 Merging the activation PR auto-deploys `moq.wave.online` (`deploy.yml` on push to `main`), so it is a
 named-floor crossing. Order:
 
-1. Deploy `wave-storage-meter` **first** (publishes the `DedupRpc` entrypoint).
-2. **Apply migration 0003 to the prod D1** — `wrangler d1 migrations apply wave-storage-meter --remote`
-   (db `wave-storage-meter`, id `5aa2c246-…`). `deploy.yml` does NOT run migrations; this is a required,
+1. Deploy the storage meter **first** (publishes the `DedupRpc` entrypoint).
+2. **Apply migration 0003 to the storage meter's prod D1**. `deploy.yml` does NOT run migrations; this is a required,
    explicit step. Verify after: `PRAGMA foreign_key_list(dedup_ref)` shows the cascade FK. Without it,
    `release()` (P5) would orphan `dedup_ref` rows. The dedup index `DB` is already bound in `wrangler.jsonc`.
 3. Deploy `wave-moq-edge` (the `WAVE_STORAGE_METER` binding now resolves).

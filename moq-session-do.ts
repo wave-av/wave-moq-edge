@@ -58,7 +58,7 @@ interface Env {
   // Recording write path (recording-writer.ts / register-recording.ts). The bucket NAME (the R2 binding
   // doesn't expose it) sent to the gateway register. Unset → recording is INERT (no behavior change).
   MOQ_RECORDINGS_BUCKET?: string;
-  // Slice B B3/B4 single-instance dedup (SB-P2). Cross-worker RPC binding to wave-storage-meter's
+  // Slice B B3/B4 single-instance dedup (SB-P2). Cross-worker RPC binding to the storage meter's
   // canonical D1 dedup index (entrypoint DedupRpc). Dedup stays INERT until MOQ_DEDUP === '1' AND this
   // binding is present — so deploying the binding alone changes nothing on the live write path; the
   // operator flips MOQ_DEDUP at the SB-P2.6 crossing (config-no-silent-noop: explicit + reversible).

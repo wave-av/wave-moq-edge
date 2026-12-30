@@ -24,7 +24,7 @@
 export const WAVE_TOKEN_PREFIX = 'wave-token-v1.';
 
 /**
- * Canonical MoQ protocol scopes (the SINGLE vocabulary from task #281 / the API gateway PR #71, mirrored
+ * Canonical MoQ protocol scopes (the SINGLE vocabulary from the API gateway, mirrored
  * here so the edge enforces the SAME literals the gateway authorizes against — never invent new names).
  * The gateway maps moq:write→publish and moq:read→subscribe (api-gateway src/scopes.ts §PROTOCOL_GROUPS).
  */
