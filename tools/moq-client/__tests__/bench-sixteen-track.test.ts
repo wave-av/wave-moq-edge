@@ -2,7 +2,7 @@
  * Unit tests for the E0-SIXTEEN-TRACKS workload generator's track-set builder.
  *
  * These are local, network-free: they pin the per-track accounting ROW COUNT to the configured
- * track count (governance/plans/volumetric-delivery-proof/E0-SIXTEEN-TRACKS.md P2 Done-check) and
+ * track count (a check from the internal test plan) and
  * assert the track set is data (configurable), not a hard-coded constant.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

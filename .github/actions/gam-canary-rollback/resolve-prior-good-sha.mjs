@@ -2,7 +2,7 @@
 // resolve-prior-good-sha.mjs — GAM rollback target resolver.
 //
 // The rollback-command a gam-post-deploy-guard workflow runs needs a SHA to re-dispatch the
-// deploy workflow at. The naive `git rev-parse HEAD~1` heuristic (used by the wave-changelog-edge
+// deploy workflow at. The naive `git rev-parse HEAD~1` heuristic (used by an earlier
 // pilot) rolls back exactly one COMMIT, which is fine for a low-traffic static spoke but wrong for
 // a path-filtered, high-traffic, money-critical deploy: several non-deploying commits can sit
 // between two real deploys, so HEAD~1 may not be a commit that was ever actually live.

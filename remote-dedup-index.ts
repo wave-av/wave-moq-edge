@@ -1,9 +1,9 @@
 /// <reference types="@cloudflare/workers-types" />
 /**
- * remote-dedup-index — adapt the wave-storage-meter `DedupRpc` service binding into the local
+ * remote-dedup-index — adapt the storage meter's `DedupRpc` service binding into the local
  * `DedupIndex` contract that SingleInstanceWriter calls (Slice B, SB-P2.1).
  *
- * moq-edge holds NO D1 of its own: the one canonical per-org dedup index lives in wave-storage-meter.
+ * moq-edge holds NO D1 of its own: the one canonical per-org dedup index lives in the storage meter.
  * A Cloudflare service binding (env.WAVE_STORAGE_METER → entrypoint `DedupRpc`) exposes the index's six
  * methods as RPC; this thin adapter forwards each call so the writer is unaware it is talking across a
  * worker boundary. The method shapes mirror @wave-av/content-hash's DedupIndex exactly (the SSOT), so the
@@ -20,7 +20,7 @@ import type {
 } from './dedup-index';
 
 /**
- * The structural shape of the wave-storage-meter `DedupRpc` service binding. Declared locally (rather
+ * The structural shape of the storage meter's `DedupRpc` service binding. Declared locally (rather
  * than imported from storage-meter) so moq-edge keeps full typing without a cross-repo dependency; it
  * mirrors the DedupIndex contract method-for-method, which is what makes the binding a drop-in index.
  */

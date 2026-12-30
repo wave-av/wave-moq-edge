@@ -1,15 +1,15 @@
-# pr-agent (OSS) — INLINE form for public repos (no references to private wave-foundation).
-# Mirrors wave-foundation/.github/workflows/reusable-pr-agent.yml. Engine: OSS Qodo Merge on OPENAI_KEY.
+# pr-agent (OSS) — INLINE form for public repos (no calls to a private repo).
+# Mirrors WAVE's internal reusable-pr-agent.yml. Engine: OSS Qodo Merge on OPENAI_KEY.
 #
 # WHY AN INLINE COPY EXISTS AT ALL, restated because 28 repos got this wrong.
 # GitHub does not let a PUBLIC repository call a reusable workflow from a
-# PRIVATE one. wave-foundation is private, so a public repo pointing at
-# `wave-av/wave-foundation/.github/workflows/reusable-pr-agent.yml@…` never
+# PRIVATE one. The shared review workflow is private, so a public repo pointing at
+# its `reusable-pr-agent.yml@…` never
 # resolves: the run dies before any job is created — `conclusion: failure`,
 # zero jobs, no log, and no check run on the head sha to read. Measured
 # 2026-08-22 across 16 repos, a clean 16/16 split on visibility alone:
 # 7 public repos, 176 runs, 100% failure; 9 private repos, zero failures.
-# THIS FILE is what a public repo adopts instead. See wave-pen#388.
+# THIS FILE is what a public repo adopts instead.
 #
 # IT IS A MIRROR, AND MIRRORS DRIFT. As of 2026-08-22 this copy had fallen a
 # long way behind the reusable lane it claims to mirror — no retry, no verdict
@@ -28,11 +28,11 @@ permissions:
   pull-requests: write
   contents: read
 
-# The group key carries the EVENT NAME (wave-pen#386).
+# The group key carries the EVENT NAME.
 #
 # Without it, `pull_request` and `issue_comment` share one group per PR number,
 # so any comment on the PR cancels a review already in flight. Measured on
-# wave-pen over 30 runs: 15 skipped, 15 cancelled, ZERO reviews ever completed.
+# one repo over 30 runs: 15 skipped, 15 cancelled, ZERO reviews ever completed.
 # 14 of the 15 cancelled died at ~12 SECONDS, inside GitHub's docker build,
 # each followed 10-12s later by an `issue_comment` run that entered this group,
 # cancelled it, then skipped ITSELF on the job `if:` below because the comment
@@ -45,17 +45,17 @@ permissions:
 # Keying on event name preserves what this block is FOR — two pushes still share
 # `pr-agent-pull_request-<n>` and still supersede each other — while giving a
 # slash-command comment its own lane, which is correct: an explicit `/review` is
-# a new request, not a supersession of a push review. Proven live on wave-pen:
+# a new request, not a supersession of a push review. Proven live in one repo:
 # the first successful run in that repo's history, with the comment run skipping
 # harmlessly beside it.
 #
-# THE KEY ALSO CARRIES pr-VS-issue, and that is a second, separate collision
-# (wave-pen#418). `issue_comment` fires for ISSUES as well as PRs, and GitHub
+# THE KEY ALSO CARRIES pr-VS-issue, and that is a second, separate collision.
+# `issue_comment` fires for ISSUES as well as PRs, and GitHub
 # draws both from ONE number sequence — so a comment on Issue #30 and a
 # `/review` on PR #30 landed in the same group. Concurrency is evaluated at
 # WORKFLOW level, before the job-level `if:` runs, so the Issue comment cancels
 # the PR's in-flight review and is then skipped itself, doing nothing. That is
-# the identical shape as the #386 defect above, one axis over: a run that will
+# the identical shape as the event-name defect above, one axis over: a run that will
 # not review taking the lane from the run that would have.
 concurrency:
   group: pr-agent-${{ github.event_name }}-${{ (github.event.pull_request.number || github.event.issue.pull_request) && 'pr' || 'issue' }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
@@ -68,7 +68,7 @@ jobs:
     #
     # FORKS ARE REFUSED ON ONE ARM HERE, NOT BOTH — say it accurately, because the
     # comment this replaces said "Forks skipped (no secrets there)" and that was
-    # true of `pull_request` and false of `issue_comment` (wave-pen#418). The
+    # true of `pull_request` and false of `issue_comment`. The
     # `issue_comment` arm cannot test fork status: its payload does not carry it.
     # Measured, with a positive control:
     #
@@ -95,7 +95,7 @@ jobs:
       }}
     runs-on: ubuntu-latest
     steps:
-      # The fork check the job-level `if:` structurally cannot make (wave-pen#418).
+      # The fork check the job-level `if:` structurally cannot make.
       #
       # This job holds `OPENAI_KEY` and `pull-requests: write`. On the
       # `pull_request` arm the gate above already refused forks. On the
@@ -143,10 +143,10 @@ jobs:
                 fork=false
                 ;;
               true)
-                echo "::warning::Slash command ignored: this PR is from a fork, and this lane carries OPENAI_KEY. Forks are reviewed by a maintainer, not by the agent lane (wave-pen#418)."
+                echo "::warning::Slash command ignored: this PR is from a fork, and this lane carries OPENAI_KEY. Forks are reviewed by a maintainer, not by the agent lane."
                 ;;
               *)
-                echo "::warning::Could not determine whether PR #${PR_NUMBER} is from a fork (the pulls endpoint returned nothing usable). Treating it AS a fork and skipping — an unreadable answer is not a negative one (wave-pen#418)."
+                echo "::warning::Could not determine whether PR #${PR_NUMBER} is from a fork (the pulls endpoint returned nothing usable). Treating it AS a fork and skipping — an unreadable answer is not a negative one."
                 ;;
             esac
           fi
@@ -174,7 +174,7 @@ jobs:
         # treat "the gate said nothing" as "the gate said yes" — the exact shape
         # this whole change exists to remove, reproduced one layer down.
         if: steps.gate.outputs.fork == 'false'
-        # STEP-level budget, under the job's 15 (wave-pen#386).
+        # STEP-level budget, under the job's 15.
         #
         # Without it one hung attempt consumes the WHOLE job budget: the job hits
         # `timeout-minutes: 15`, which GitHub renders as `cancelled` — the same
@@ -183,12 +183,11 @@ jobs:
         # becomes unreachable on exactly the path it would help.
         #
         # 6 is measured, not picked. Two observed successful reviews: 64s
-        # (wave-foundation run 32539972644) and 180s on a 314-file PR (wave-pen
-        # run 32589642731). 360s is 2x the larger. 6 + 0.75 + 6 = 12.75 keeps both
+        # and, on a 314-file PR, 180s. 360s is 2x the larger. 6 + 0.75 + 6 = 12.75 keeps both
         # attempts inside the job's 15.
         timeout-minutes: 6
         uses: The-PR-Agent/pr-agent@f6af7d77554ff8d26adffded077e6461329e92fa # v0.42.0
-        continue-on-error: true   # outcome is classified by the verdict step below (#3128)
+        continue-on-error: true   # outcome is classified by the verdict step below
         env:
           OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
           CONFIG__MODEL: "openai/claude-opus-5"
@@ -196,7 +195,7 @@ jobs:
           CONFIG__MODEL_REASONING: "openai/claude-sonnet-5"
           OPENAI_API_BASE: "https://api.wave.online/v1/dispatch"
           CONFIG__CUSTOM_MODEL_MAX_TOKENS: "32000"
-          # MUST stay under the step's 360s, or it is not a budget (wave-pen#418).
+          # MUST stay under the step's 360s, or it is not a budget.
           # At 600 the runner killed the step first, so pr-agent never reached its
           # own timeout, never fell back to CONFIG__FALLBACK_MODELS, and returned
           # no error the retry could classify. 300 leaves 60s of headroom and sits
@@ -212,7 +211,7 @@ jobs:
           pr_code_suggestions.suggestions_score_threshold: "7"
           pr_code_suggestions.num_code_suggestions: "6"
 
-      # Red-while-silent (#3128), which this mirror was missing entirely: upstream
+      # Red-while-silent, which this mirror was missing entirely: upstream
       # 429s from the LLM router rendered this check RED with no retry, and
       # pr-agent is an ADVISORY reviewer — it annotates, it never gates
       # correctness — so a flaked reviewer must never block a PR.
@@ -246,7 +245,7 @@ jobs:
           CONFIG__MODEL_REASONING: "openai/claude-sonnet-5"
           OPENAI_API_BASE: "https://api.wave.online/v1/dispatch"
           CONFIG__CUSTOM_MODEL_MAX_TOKENS: "32000"
-          # MUST stay under the step's 360s, or it is not a budget (wave-pen#418).
+          # MUST stay under the step's 360s, or it is not a budget.
           # At 600 the runner killed the step first, so pr-agent never reached its
           # own timeout, never fell back to CONFIG__FALLBACK_MODELS, and returned
           # no error the retry could classify. 300 leaves 60s of headroom and sits
@@ -266,7 +265,7 @@ jobs:
         if: always()
         run: echo "ATTEMPT2_END=$(date +%s)" >> "$GITHUB_ENV"
 
-      # FOUR outcomes, not three (wave-pen#386). Branching on {success, failure,
+      # FOUR outcomes, not three. Branching on {success, failure,
       # empty} alone sweeps everything else into "most commonly an upstream 429",
       # so a job timeout and a concurrency supersede both report a rate limit that
       # never happened. A confidently wrong cause is worse than no cause: it sends
@@ -285,7 +284,7 @@ jobs:
             # The fork gate refused this run and already said why. Distinct from
             # the empty case below: `skipped` means a guard declined deliberately,
             # `""` means the step never existed to have an outcome.
-            echo "::notice::pr-agent did not run — declined by the fork gate above (wave-pen#418)."
+            echo "::notice::pr-agent did not run — declined by the fork gate above."
             exit 0
           fi
           if [ -z "$AGENT_OUTCOME" ]; then
@@ -299,7 +298,7 @@ jobs:
             # fired either. Two causes, both workflow-level, neither the reviewer's:
             # a newer run superseded this one via the concurrency group above, or
             # the job hit timeout-minutes. Named rather than guessed between.
-            echo "::warning::pr-agent was CANCELLED, not failed — a newer run superseded this one via the concurrency group, or the job hit timeout-minutes. Not a reviewer or rate-limit fault (wave-pen#386)."
+            echo "::warning::pr-agent was CANCELLED, not failed — a newer run superseded this one via the concurrency group, or the job hit timeout-minutes. Not a reviewer or rate-limit fault."
             exit 0
           fi
           # PER-ATTEMPT durations, not total job time. STEP_BUDGET_S is the
@@ -314,9 +313,9 @@ jobs:
           # carries `if: always()`, so it fires even when attempt 2 never ran —
           # and `END - ${START:-0}` then subtracts from ZERO, yielding a ~1.7e9
           # "duration" that clears any budget and reports a TIMED OUT that never
-          # happened. Latent since the stamps landed (#72); the fork gate is just
+          # happened. Latent since the stamps landed; the fork gate is just
           # the first path that reaches it. Fixed at the arithmetic, not by
-          # special-casing the caller (wave-pen#418).
+          # special-casing the caller.
           if [ -n "${ATTEMPT2_START:-}" ] && [ "${ATTEMPT2_START:-0}" -gt 0 ]; then
             # Braced on BOTH sides. The bare `ATTEMPT2_START` this replaces was
             # correct — POSIX arithmetic expansion evaluates a bare name as a
@@ -335,8 +334,8 @@ jobs:
           # budget — the runner's kill is not instantaneous.
           SLACK=15
           if [ "$LONGEST" -ge $(( STEP_BUDGET_S - SLACK )) ]; then
-            echo "::warning::pr-agent TIMED OUT — the longest attempt ran ${LONGEST}s against a ${STEP_BUDGET_S}s per-attempt budget (attempt 1 ${A1}s, attempt 2 ${A2}s), so it was killed by its step timeout rather than returning an error. A hang, NOT a rate limit. Rendering NEUTRAL: an advisory reviewer must not block the PR (#3128)."
+            echo "::warning::pr-agent TIMED OUT — the longest attempt ran ${LONGEST}s against a ${STEP_BUDGET_S}s per-attempt budget (attempt 1 ${A1}s, attempt 2 ${A2}s), so it was killed by its step timeout rather than returning an error. A hang, NOT a rate limit. Rendering NEUTRAL: an advisory reviewer must not block the PR."
             exit 0
           fi
-          echo "::warning::pr-agent failed after 2 attempts (attempt 1 ${A1}s, attempt 2 ${A2}s, ${ELAPSED}s wall including the 45s backoff — NEITHER attempt reached the ${STEP_BUDGET_S}s per-attempt budget, so it returned an error rather than hanging) — most commonly an upstream 429/rate-limit from the LLM router. Rendering NEUTRAL: an advisory reviewer must not block the PR (#3128)."
+          echo "::warning::pr-agent failed after 2 attempts (attempt 1 ${A1}s, attempt 2 ${A2}s, ${ELAPSED}s wall including the 45s backoff — NEITHER attempt reached the ${STEP_BUDGET_S}s per-attempt budget, so it returned an error rather than hanging) — most commonly an upstream 429/rate-limit from the LLM router. Rendering NEUTRAL: an advisory reviewer must not block the PR."
           exit 0

@@ -75,7 +75,7 @@ async function main() {
       // grandchildren, which then kept running as orphans holding the piped stdout/stderr open —
       // the cause of this gate hanging for the whole `timeout-minutes: 10` job window (job
       // cancelled, not failed) after it had already logged PASSED. Ported from
-      // wave-av/wave-voice-edge, which hit and fixed this exact class first.
+      // a sibling WAVE service, which hit and fixed this exact class first.
       detached: true,
     },
   );
@@ -127,7 +127,7 @@ async function main() {
   // `child.kill("SIGTERM")`, which on Linux CI left the `esbuild`/`workerd` grandchildren running
   // as orphans holding the piped stdout/stderr open, which is what hung this script indefinitely
   // even after it had already logged PASSED/FAILED and the job ran out its `timeout-minutes: 10`
-  // and was cancelled. Ported from wave-av/wave-voice-edge (scripts/ci/bundle-eval-gate.mjs),
+  // and was cancelled. Ported from the same script in a sibling WAVE service,
   // which hit and fixed this exact class first.
   const shutdown = async () => {
     if (child.exitCode !== null || child.signalCode !== null) return;

@@ -6,8 +6,7 @@
  * each track independently accounted (its own ordering/latency report), and prints an aggregate
  * percentile distribution plus a drop/reorder count over the whole run.
  *
- * Safety, by construction (governance/plans/volumetric-delivery-proof/E0-SIXTEEN-TRACKS.md P3
- * hard-gate):
+ * Safety, by construction (required by the internal test plan):
  *   - MAX_DURATION_MS is a compiled ceiling, not a parameter — `--duration` is clamped to it.
  *   - Every track publishes under a namespace PREFIXED with the reserved bench label
  *     (BENCH_NAMESPACE_PREFIX), so a subscriber can never mistake a bench track for a customer one.

@@ -24,7 +24,7 @@
 export const WAVE_TOKEN_PREFIX = 'wave-token-v1.';
 
 /**
- * Canonical MoQ protocol scopes (the SINGLE vocabulary from task #281 / the API gateway PR #71, mirrored
+ * Canonical MoQ protocol scopes (the SINGLE vocabulary from the API gateway, mirrored
  * here so the edge enforces the SAME literals the gateway authorizes against — never invent new names).
  * The gateway maps moq:write→publish and moq:read→subscribe (api-gateway src/scopes.ts §PROTOCOL_GROUPS).
  */
@@ -194,7 +194,7 @@ export const WAVE_ORG_HEADER = 'x-wave-org';
  * task#14: the RELAY-TRUSTED declared-origin-protocol header (e.g. 'dante'), set ONLY by
  * withVerifiedPrincipal from a verified join-token's signed `protocol` claim — the DO reads this to bill
  * a Dante-origin session as `duration_ms:dante` instead of the 'moq' default. Distinct from the unrelated
- * `x-wave-protocol` spoke-attribution header (wave-dante-edge proxy.ts), which the gateway forward() path
+ * `x-wave-protocol` spoke-attribution header, which the gateway forward() path
  * uses for a different purpose and which this relay never trusts for billing.
  */
 export const WAVE_DECLARED_PROTOCOL_HEADER = 'x-wave-declared-protocol';

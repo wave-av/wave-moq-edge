@@ -7,7 +7,7 @@ const HASH = 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef';
 const KEY = `${ORG}/recordings/s1/recording.mp4`;
 const BUCKET = 'wave-moq-recordings';
 
-// A fake "service binding": wave-storage-meter's DedupRpc backed by a local InMemoryDedupIndex, standing
+// A fake "service binding": the storage meter's DedupRpc backed by a local InMemoryDedupIndex, standing
 // in for the real cross-worker D1 index. InMemoryDedupIndex implements all six methods, so it structurally
 // satisfies DedupService — exactly the shape the binding's RPC stub presents to moq-edge.
 function fakeService(): DedupService {

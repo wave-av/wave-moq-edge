@@ -3,7 +3,7 @@
  * MoQ → API gateway usage emit (#284 / #265 MoQ slice).
  *
  * The relay accumulates a real per-track meter (metrics-collector.ts: live QUIC bytes/frames/reconnects).
- * This module flushes that meter to the gateway's #236 per-dimension ingest (POST /v1/internal/usage,
+ * This module flushes that meter to the gateway's per-dimension ingest (POST /v1/internal/usage,
  * service-token gated) at the END of a publisher session, so a MoQ stream produces REAL billable usage
  * instead of being a `metered: true` claim with nothing behind it (capabilities.json).
  *
@@ -21,7 +21,7 @@
  * publisher-session wall-time as `session_ms`. `protocol` defaults to `"moq"` UNLESS the publisher
  * EXPLICITLY declared a different origin protocol (task#14, e.g. 'dante') at mint/publish time — see
  * MoqUsageArgs.protocol — so the gateway bills it as the matching per-protocol stream-minute dimension
- * (`duration_ms:moq` or `duration_ms:dante`, api-gateway #262).
+ * (`duration_ms:moq` or `duration_ms:dante`).
  */
 
 /** The subset of the worker/DO env this emit reads. Both are optional → emit is inert until provisioned. */

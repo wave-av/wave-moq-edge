@@ -1,19 +1,19 @@
 # ============================================================================
 # Auto-approve caller — single-maintainer review circuit-breaker.
-# Calls the org SSOT reusable workflow in wave-foundation. Dormant unless the
+# Calls the org's shared reusable workflow. Dormant unless the
 # repo/org variable AUTO_APPROVE_ENABLED == '1'.
 #
-# Installs the proven wave-foundation ceremony so author-only PRs
+# Installs the proven shared ceremony so author-only PRs
 # get a real approving review (from wave-av-reviewbot) after a Slack-notified
 # kill-window — killing the self-approval deadlock on this enforce_admins repo
 # without ever toggling the branch-protection control.
 #
 # This workflow does NOT merge. It only submits an APPROVE review + enables
 # native auto-merge; branch protection enforces every required check server-side.
-# SSOT + threat model: wave-foundation/governance/auto-approve/README.md
+# SSOT + threat model: WAVE's internal auto-approve document
 #
-# Added for parity with sibling edge repos (wave-voice-edge, wave-transcribe-edge,
-# wave-captions-edge) which already carry this workflow on origin/main.
+# Added for parity with sibling edge repos,
+# which already carry this workflow on origin/main.
 # ============================================================================
 
 name: Auto-approve
@@ -47,9 +47,8 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.draft == false &&
        github.event.pull_request.head.repo.fork == false)
-    # Pinned to wave-foundation main@2026-09-03 (most recent verified pin across
-    # sibling edge repos at the time this file was added; commit exists at
-    # https://github.com/wave-av/wave-foundation/commit/99956927115107d2e9ba2bc8208533f6cc6c1602).
+    # Pinned to the shared workflow's main@2026-09-03 (most recent verified pin across
+    # sibling edge repos at the time this file was added).
     uses: wave-av/wave-foundation/.github/workflows/reusable-auto-approve.yml@99956927115107d2e9ba2bc8208533f6cc6c1602 # main@2026-09-03
     with:
       pr-number: ${{ github.event.pull_request.number || inputs.pr-number }}

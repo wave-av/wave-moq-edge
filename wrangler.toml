@@ -99,14 +99,14 @@ MOQ_JOIN_ENFORCE = "enforce"
 MOQ_DISCOVERY_JOIN = "true"
 # Slice B single-instance dedup activation (SB-P2.6). With the WAVE_STORAGE_METER service binding present
 # (below) AND a provisioned recording (org + gateway + token + bucket), a recording finalize hashes on
-# write and dedups per-org via the one canonical D1 index in wave-storage-meter. Off → plain SessionRecorder
+# write and dedups per-org via the one canonical D1 index in the storage meter. Off → plain SessionRecorder
 # (byte-identical prior behavior). The fail-safe writer keeps the object on any dedup error — never drops it.
 MOQ_DEDUP = "1"
 MOQ_CACHED_GROUPS = "3"  # late-joiner cache depth (recent groups replayed to new subscribers)
-# #284 usage emit → gateway #236 ingest. GATEWAY_BASE_URL is a public var; WAVE_SERVICE_TOKEN is a SECRET
+# Usage emit → gateway usage ingest. GATEWAY_BASE_URL is a public var; WAVE_SERVICE_TOKEN is a SECRET
 # set out-of-band: `wrangler secret put WAVE_SERVICE_TOKEN --env production`. The emit stays INERT until
 # BOTH are present AND a publisher carries a gateway-injected x-wave-org — so this changes nothing on the
-# live relay until the operator provisions the secret (pairs with the gateway USAGE_INGEST flip, #263).
+# live relay until the operator provisions the secret (pairs with the gateway USAGE_INGEST flip).
 GATEWAY_BASE_URL = "https://api.wave.online"
 # Recording write path: the bucket NAME register sends to the gateway (the R2 binding doesn't expose it).
 # MUST match the env.production MOQ_RECORDINGS binding below. Recording stays INERT until WAVE_SERVICE_TOKEN
@@ -147,9 +147,9 @@ id = "368824b7a9ba4dbf9d4ce31128c42cd6"  # MOQ_TRACK_REGISTRY_production
 binding = "MOQ_RECORDINGS"
 bucket_name = "wave-moq-recordings"  # ✓ the only moq bucket that exists (acct d674452f); -production never created
 
-# Slice B B3/B4 single-instance dedup (SB-P2): cross-worker RPC to wave-storage-meter's canonical D1
+# Slice B B3/B4 single-instance dedup (SB-P2): cross-worker RPC to the storage meter's canonical D1
 # dedup index (entrypoint DedupRpc). Binding present ≠ active — dedup stays INERT until MOQ_DEDUP="1" is
-# set (the SB-P2.6 crossing). Deploy ORDER at P2.6: deploy wave-storage-meter (DedupRpc) FIRST, then this
+# set (the SB-P2.6 crossing). Deploy ORDER at P2.6: deploy the storage meter (DedupRpc) FIRST, then this
 # worker, THEN flip MOQ_DEDUP. The binding is never invoked while the flag is unset.
 [[env.production.services]]
 binding = "WAVE_STORAGE_METER"
